@@ -14,6 +14,7 @@ LOCATION = {
 ASTRO = {
     "min_altitude_deg": float(os.getenv("MIN_ALTITUDE_DEG", "20")),
     "max_cloud_cover_pct": float(os.getenv("MAX_CLOUD_COVER_PCT", "30")),
+    "threshold_magnitude": float(os.getenv("THRESHOLD_MAGNITUDE", "14.0")),  # exclude objects fainter than this; default 99 = no filter
     "min_object_visibility_min": 45,   # object must be visible for at least this long
     "session_split_threshold_hours": 4, # nights longer than this get split into sessions
 }

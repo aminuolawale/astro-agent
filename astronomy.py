@@ -191,6 +191,8 @@ def get_visible_objects(night_times: dict) -> list[dict]:
         return []
 
     min_alt = ASTRO["min_altitude_deg"]
+    threshold_mag = ASTRO["threshold_magnitude"]
+    candidates = [obj for obj in MESSIER if obj["mag"] <= threshold_mag]
     step_minutes = 15
     num_steps = int((night_end - night_start).total_seconds() / 60 / step_minutes) + 1
 
@@ -205,7 +207,7 @@ def get_visible_objects(night_times: dict) -> list[dict]:
 
     visible_objects = []
 
-    for obj in MESSIER:
+    for obj in candidates:
         star = Star(ra_hours=obj["ra"], dec_degrees=obj["dec"])
         astrometric = observer.at(ts_times).observe(star)
         apparent = astrometric.apparent()
