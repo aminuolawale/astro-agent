@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.astro-agent</string>
+
+    <!-- Runs as a persistent daemon; APScheduler inside fires at noon Zurich time -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>VENV_PYTHON_PLACEHOLDER</string>
+        <string>AGENT_PATH_PLACEHOLDER</string>
+        <string>--daemon</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Restart if it crashes -->
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>LOG_PATH_PLACEHOLDER/astro-agent.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>LOG_PATH_PLACEHOLDER/astro-agent-error.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>AGENT_DIR_PLACEHOLDER</string>
+</dict>
+</plist>

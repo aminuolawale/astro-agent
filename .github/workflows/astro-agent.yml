@@ -1,0 +1,46 @@
+name: Astro Agent
+
+on:
+  # Noon CET  (UTC+1, winter): 11:00 UTC
+  # Noon CEST (UTC+2, summer): 10:00 UTC
+  # Running both means it fires at local noon regardless of DST.
+  # The agent is idempotent — running twice deletes and recreates events cleanly.
+  schedule:
+    - cron: "0 10 * * *"  # noon CEST (summer)
+    - cron: "0 11 * * *"  # noon CET  (winter)
+  workflow_dispatch: {}   # manual trigger from GitHub UI
+
+jobs:
+  plan-night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('requirements.txt') }}
+
+      - name: Cache skyfield ephemeris
+        uses: actions/cache@v4
+        with:
+          path: skyfield_data
+          key: skyfield-de421
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Astro Agent
+        env:
+          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+          CALENDAR_ID: ${{ secrets.CALENDAR_ID }}
+          SKYFIELD_DATA_DIR: ${{ github.workspace }}/skyfield_data
+        run: python agent.py

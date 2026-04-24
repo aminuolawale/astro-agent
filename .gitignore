@@ -1,0 +1,11 @@
+credentials.json
+.env
+token.json
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+skyfield_data/
+*.log
+.DS_Store
+Instructions.txt
