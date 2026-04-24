@@ -15,6 +15,7 @@ import pytz
 from weather import check_tonight_weather
 from astronomy import get_night_times, get_visible_objects, get_moon_info, build_sessions
 from calendar_client import create_astro_events, delete_existing_astro_events
+from images import fetch_image_urls
 from config import LOCATION
 
 
@@ -82,17 +83,23 @@ def run_for_night(for_date=None, dry_run: bool = False):
     for i, s in enumerate(sessions):
         print(f"  Session {i+1}: {_fmt(s['start'])} – {_fmt(s['end'])} | {len(s['objects'])} objects")
 
-    # 6. Create calendar events
+    # 6. Fetch Wikipedia images for all visible objects
+    print("\n[4/5] Fetching object images from Wikipedia...")
+    image_urls = fetch_image_urls(visible)
+    found = sum(1 for v in image_urls.values() if v.get("image_url"))
+    print(f"  Retrieved images for {found}/{len(visible)} objects")
+
+    # 7. Create calendar events
     if dry_run:
-        print("\n[4/4] Dry run — skipping calendar updates")
+        print("\n[5/5] Dry run — skipping calendar updates")
         return True
 
-    print("\n[4/4] Creating calendar events...")
+    print("\n[5/5] Creating calendar events...")
     deleted = delete_existing_astro_events(for_date)
     if deleted:
         print(f"  Removed {deleted} existing astro event(s) for this night")
 
-    event_ids = create_astro_events(night_times, sessions, weather, moon)
+    event_ids = create_astro_events(night_times, sessions, weather, moon, image_urls)
     print(f"\nDone. Created {len(event_ids)} event(s) on your calendar.")
     return True
 

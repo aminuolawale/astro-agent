@@ -98,7 +98,7 @@ def _build_event_title(session: dict, session_index: int, total_sessions: int) -
     return f"Astro Night: {joined} [{label}]"
 
 
-def _build_event_description(session: dict, night_times: dict, weather: dict, moon: dict, session_index: int, total_sessions: int) -> str:
+def _build_event_description(session: dict, night_times: dict, weather: dict, moon: dict, session_index: int, total_sessions: int, image_urls: dict | None = None) -> str:
     label = _session_label(session_index, total_sessions)
     tonight_date = night_times["date"]
     lines = []
@@ -127,6 +127,7 @@ def _build_event_description(session: dict, night_times: dict, weather: dict, mo
     lines.append(f"OBJECTS FOR THIS SESSION ({_format_time(session['start'])} – {_format_time(session['end'])})")
     lines.append("-" * 50)
 
+    img_map = image_urls or {}
     for obj in session["objects"]:
         display_name = f"{obj['id']}"
         if obj["name"]:
@@ -137,6 +138,11 @@ def _build_event_description(session: dict, night_times: dict, weather: dict, mo
         lines.append(f"  Visible in session for: {obj['session_visibility_min']:.0f} min")
         if obj.get("notes"):
             lines.append(f"  Note: {obj['notes']}")
+        img_data = img_map.get(obj["id"], {})
+        if img_data.get("image_url"):
+            lines.append(f"  Image: {img_data['image_url']}")
+        if img_data.get("page_url"):
+            lines.append(f"  Info:  {img_data['page_url']}")
 
     lines.append("")
     lines.append("-" * 50)
@@ -146,7 +152,7 @@ def _build_event_description(session: dict, night_times: dict, weather: dict, mo
     return "\n".join(lines)
 
 
-def create_astro_events(night_times: dict, sessions: list[dict], weather: dict, moon: dict) -> list[str]:
+def create_astro_events(night_times: dict, sessions: list[dict], weather: dict, moon: dict, image_urls: dict | None = None) -> list[str]:
     """
     Creates calendar events for each session. Returns list of created event IDs.
     """
@@ -160,7 +166,7 @@ def create_astro_events(night_times: dict, sessions: list[dict], weather: dict, 
 
     for i, session in enumerate(sessions):
         title = _build_event_title(session, i, total)
-        description = _build_event_description(session, night_times, weather, moon, i, total)
+        description = _build_event_description(session, night_times, weather, moon, i, total, image_urls)
 
         event_body = {
             "summary": title,
